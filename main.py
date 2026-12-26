@@ -48,6 +48,14 @@ def run():
     # from the repository mount; chmod then guarantees readability.
     destination.write_bytes(content)
     os.chmod(destination, 0o644)
+    # Read the size back so a truncated write fails loudly here rather
+    # than surfacing later as a mysteriously broken picture.
+    written = destination.stat().st_size
+    if written != len(content):
+        raise SystemExit(
+            f"error: short write to {destination}: "
+            f"{written} of {len(content)} bytes"
+        )
     print(f"{destination} ready ({len(content)} bytes)")
 
 
